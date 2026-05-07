@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Test</title>
+</head>
+<body>
+    <h1>Profile Photo Upload Test</h1>
+    
+    <form action="http://localhost:5000/api/users/profile-photo" method="POST" enctype="multipart/form-data">
+        <h2>Test Main Server Upload</h2>
+        <input type="file" name="profilePhoto" accept="image/*" required>
+        <br><br>
+        <label>Authorization Token:</label>
+        <input type="text" name="token" placeholder="Bearer your_token_here" size="50">
+        <br><br>
+        <button type="submit">Upload Profile Photo</button>
+    </form>
+    
+    <hr>
+    
+    <form action="http://localhost:3003/upload-profile" method="POST" enctype="multipart/form-data">
+        <h2>Test Simple Upload Server</h2>
+        <input type="file" name="profilePhoto" accept="image/*" required>
+        <br><br>
+        <label>Authorization Token:</label>
+        <input type="text" name="token" placeholder="Bearer your_token_here" size="50">
+        <br><br>
+        <button type="submit">Upload Profile Photo</button>
+    </form>
+    
+    <hr>
+    
+    <h2>Instructions:</h2>
+    <ol>
+        <li>Open your browser's developer tools (F12)</li>
+        <li>Go to the Network tab</li>
+        <li>Select a profile photo file</li>
+        <li>Get your auth token from localStorage (meetmux_token)</li>
+        <li>Enter the token with "Bearer " prefix</li>
+        <li>Submit the form and watch the network request</li>
+    </ol>
+    
+    <script>
+        // Helper to get token from localStorage
+        function getToken() {
+            return localStorage.getItem('meetmux_token');
+        }
+        
+        // Auto-fill token if available
+        window.onload = function() {
+            const token = getToken();
+            if (token) {
+                document.querySelectorAll('input[name="token"]').forEach(input => {
+                    input.value = 'Bearer ' + token;
+                });
+            }
+        };
+        
+        console.log('Current token:', getToken());
+    </script>
+</body>
+</html>

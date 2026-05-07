@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Upload Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; margin: 5px; }
+        input[type="file"] { margin: 10px 0; }
+        .result { margin: 10px 0; padding: 10px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Simple Upload Test</h1>
+    
+    <div class="test-section">
+        <h2>Test 1: Basic Upload (No Auth)</h2>
+        <p>This tests if the basic upload server is working without authentication.</p>
+        <input type="file" id="basicFile" accept="image/*">
+        <button onclick="testBasicUpload()">Upload to Basic Server</button>
+        <div id="basicResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 2: Check Server Status</h2>
+        <button onclick="checkServerStatus()">Check All Servers</button>
+        <div id="statusResult" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test 3: List Uploaded Files</h2>
+        <button onclick="listFiles()">List Files</button>
+        <div id="filesResult" class="result"></div>
+    </div>
+    
+    <script>
+        async function testBasicUpload() {
+            const fileInput = document.getElementById('basicFile');
+            const resultDiv = document.getElementById('basicResult');
+            
+            if (!fileInput.files[0]) {
+                resultDiv.innerHTML = 'Please select a file first';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('profilePhoto', fileInput.files[0]);
+            
+            resultDiv.innerHTML = 'Uploading...';
+            
+            try {
+                const response = await fetch('http://localhost:3004/basic-upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                resultDiv.innerHTML = `
+                    <strong>Success!</strong><br>
+                    File: ${result.file.filename}<br>
+                    Size: ${result.file.size} bytes<br>
+                    URL: ${result.url}
+                `;
+                console.log('Upload result:', result);
+            } catch (error) {
+                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                console.error('Upload error:', error);
+            }
+        }
+        
+        async function checkServerStatus() {
+            const resultDiv = document.getElementById('statusResult');
+            resultDiv.innerHTML = 'Checking servers...';
+            
+            const servers = [
+                { name: 'Main Server (5000)', url: 'http://localhost:5000' },
+                { name: 'Simple Upload (3003)', url: 'http://localhost:3003' },
+                { name: 'Basic Upload (3004)', url: 'http://localhost:3004' }
+            ];
+            
+            let results = '';
+            
+            for (const server of servers) {
+                try {
+                    const response = await fetch(`${server.url}/test`);
+                    results += `✅ ${server.name}: Working<br>`;
+                } catch (error) {
+                    results += `❌ ${server.name}: Not working (${error.message})<br>`;
+                }
+            }
+            
+            resultDiv.innerHTML = results;
+        }
+        
+        async function listFiles() {
+            const resultDiv = document.getElementById('filesResult');
+            resultDiv.innerHTML = 'Loading files...';
+            
+            try {
+                const response = await fetch('http://localhost:3004/files');
+                const result = await response.json();
+                
+                if (result.files.length === 0) {
+                    resultDiv.innerHTML = 'No files uploaded yet';
+                } else {
+                    resultDiv.innerHTML = '<strong>Uploaded files:</strong><br>' + 
+                        result.files.map(file => `📄 ${file}`).join('<br>');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `Error: ${error.message}`;
+            }
+        }
+        
+        // Auto-check server status on load
+        window.onload = function() {
+            checkServerStatus();
+        };
+    </script>
+</body>
+</html>
